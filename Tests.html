@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Standard receiver tests | ReGen User Manual</title>
+<link rel="stylesheet" href="style.css">
+<script src="manual.js" defer></script>
+</head>
+<body class="manual-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="manual-shell">
+<aside class="manual-sidebar" aria-label="Manual navigation"><a class="sidebar-brand" href="index.html" aria-label="ReGen manual home"><span class="brand-symbol">IP</span><span><span class="brand-title">IP-Solutions</span><span class="brand-sub">Engineering manuals</span></span></a><div class="nav-wrap"><a class="nav-home" href="index.html">↗ &nbsp; Manual overview</a><nav class="nav-group" aria-label="GETTING STARTED"><span class="nav-label">GETTING STARTED</span><a class="nav-link" href="BeforeStart.html">Pre-simulation checklist</a><a class="nav-link" href="Software_Installation.html">Software installation</a><a class="nav-link" href="Hardware_Installation.html">Hardware installation</a><a class="nav-link" href="Connectivity.html">Lab connectivity</a><a class="nav-link" href="Default_Simulation.html">Quick-start simulation</a></nav><nav class="nav-group" aria-label="REGEN CONTROL CENTER"><span class="nav-label">REGEN CONTROL CENTER</span><a class="nav-link" href="Time_Position.html">Time, position &amp; duration</a><a class="nav-link" href="Configuration_file.html">ReGen configuration</a><a class="nav-link" href="Signal_file.html">Signal configuration</a><a class="nav-link" href="Signal_power.html">Signal power control</a><a class="nav-link" href="Multi_antenna.html">Multi-antenna / multi-vehicle</a><a class="nav-link" href="Dynamic.html">Dynamic simulation</a><a class="nav-link" href="Antenna_pattern.html">Antenna gain pattern</a></nav><nav class="nav-group" aria-label="SIGNAL OUTPUT"><span class="nav-label">SIGNAL OUTPUT</span><a class="nav-link" href="Scenario.html">Scenario output</a><a class="nav-link" href="DIF.html">Digitized IF records</a><a class="nav-link" href="DIF_receiver_formats.html">Receiver-compatible DIF formats</a><a class="nav-link" href="SDR_RF_Output.html">Real-time SDR RF output</a><a class="nav-link" href="Trajectory_format.html">ECEF trajectory interface</a></nav><nav class="nav-group" aria-label="RECEIVER TESTING"><span class="nav-label">RECEIVER TESTING</span><a class="nav-link active" href="Tests.html">Standard receiver tests</a><a class="nav-link" href="Tests_SBAS.html">SBAS tests</a><a class="nav-link" href="Test_Procedure.html">Detailed test procedure</a><a class="nav-link" href="Test_signals.html">Signal-specific test settings</a></nav><nav class="nav-group" aria-label="REFERENCE &amp; SUPPORT"><span class="nav-label">REFERENCE &amp; SUPPORT</span><a class="nav-link" href="Technical_support.html">Technical support</a><a class="nav-link" href="References.html">References</a><a class="nav-link" href="Proprietary_Notice.html">Proprietary notice</a></nav></div><div class="sidebar-bottom"><strong>ReGen Control Center</strong><br>Offline technical reference<br>IP-Solutions Satellite Applications Inc.</div></aside>
+<div class="manual-stage">
+<div class="topbar"><div class="breadcrumb"><a href="index.html">Manual</a><span class="sep">/</span>
+Receiver Testing<span class="sep">/</span><strong>Standard receiver tests</strong>
+</div><div class="topbar-right"><span class="status-dot"></span>OFFLINE REFERENCE</div></div>
+<main id="main-content" class="page-body">
+<div class="chapter-heading"><div class="eyebrow">RECEIVER TESTING</div><h1>Standard receiver tests</h1></div>
+<article class="article-content">
+
+
+<p>The tests use default preset No. 9 unless otherwise noted.</p>
+
+
+<ol>
+<li>
+<b>Static accuracy</b><br/>
+<i>Goal:</i> Verify horizontal and vertical error against the data-sheet specification.<br/>
+        • Load <code>static.cfg</code> with fixed latitude, longitude, and altitude.<br/>
+        • Run for 30 min and log NMEA <code>$GPGGA</code>.<br/>
+        • Compute RMS error against the applicable requirement, e.g. ≤ 2 m.
+
+```
+    <figure>
+<img alt="Accuracy test" loading="lazy" src="figures/9_1.jpg"/>
+<figcaption>Example of uBlox and Septentrio receiver accuracy test.
+        Dual-frequency GPS, dual-frequency NavIC, SBAS and MSAS signals simulated.</figcaption>
+</figure>
+<figure>
+<img alt="Accuracy test" loading="lazy" src="figures/9_2.jpg"/>
+<figcaption>uBlox scatter plot.
+        The plot is centered at the true position with a position scatter within two meters.</figcaption>
+</figure>
+<figure>
+<img alt="Sensitivity test" loading="lazy" src="figures/9_5.jpg"/>
+<figcaption>Two different signals for position with the same coordinates as in the accuracy test are simulated in sensitivity test. Each RF output has a uBlox receiver connected. The ladder test shows uBlox keeps tracking signals with 40 dBHz and 9 dBHz.</figcaption>
+</figure>
+<figure>
+<img alt="Accuracy test" loading="lazy" src="figures/9_6.jpg"/>
+<figcaption>Accuracy test with longer runs to ensure the accuracy persists across ephemeris change.</figcaption>
+</figure>
+</li>
+<li>
+<b>Cold-start TTFF</b><br/>
+    • Clear almanac and ephemeris in the receiver.<br/>
+    • Start the simulator at the current GPS week and time.<br/>
+    • Measure time to first 3-D fix, target &lt; 35 s.
+  </li>
+<li>
+<b>Hot-start TTFF</b><br/>
+    • Retain ephemeris in the receiver, then power-cycle the receiver.<br/>
+    • Measure time to first fix, target &lt; 2 s.
+  </li>
+<li>
+<b>Sensitivity tests</b><br/>
+    • Reduce L1 C/N<sub>0</sub> in steps and record the last C/N<sub>0</sub> at which stable tracking is maintained. One may use ladder test or GUI power control with PRN set to 0 for constellation-wide adjustment.<br/>
+    • For equalised satellite power, use power preset 0 in <code>sigSet_Replicator.cfg</code>.<br/>
+    • For quick sensitivity testing, use power preset 2 for a 1 dB ladder or power preset 3 for a 3 dB ladder.<br/>
+    • For GUI-based testing, set all satellites in the selected constellation to a low level, then increase or reduce the selected PRN as required. For sensitivity testing, GUI slider values above +5 dB should normally be avoided, since receiver AGC may affect the result.
+
+    <figure>
+<img alt="Sensitivity test" loading="lazy" src="figures/9_5.jpg"/>
+<figcaption>Two different signals for position with the same coordinates as in the accuracy test are simulated in sensitivity test. Each RF output has a uBlox receiver connected. The ladder test shows uBlox keeps tracking signals with 40 dBHz and 9 dBHz.</figcaption>
+</figure>
+<figure>
+<img alt="Sensitivity test" loading="lazy" src="figures/9_4.jpg"/>
+<figcaption>The test is conducted with power control for all satellites, PRN set to 0, and ladder set in configuration file.</figcaption>
+</figure>
+<figure>
+<img alt="Sensitivity test" loading="lazy" src="figures/9_8.jpg"/>
+<figcaption>If a multi-frequency or multi-system signal is simulated, the other signals should be adjusted accordingly; otherwise AGC may affect the test. The figure shows the ladder test with a uBlox receiver. In this example, GPS and Galileo signals pass through the same AGC, which may be affected predominantly by the Galileo signal level.</figcaption>
+</figure>
+</li>
+<li>
+<b>End of week test</b><br/>
+    • Start the test approximately 20 minutes before the GPS week rollover and continue for approximately 20 minutes after the rollover.
+
+    <figure>
+<img alt="EOW test" loading="lazy" src="figures/9_10.jpg"/>
+<figcaption>Septentrio and uBlox receivers show stable tracking and positioning after end-of-week rollover.</figcaption>
+</figure>
+</li>
+</ol>
+```
+
+  
+</article>
+<nav class="chapter-pager" aria-label="Chapter navigation">
+<a class="pager-link" href="Trajectory_format.html"><span class="pager-label">← Previous chapter</span><span class="pager-title">ECEF trajectory interface</span></a>
+<a class="pager-link next" href="Tests_SBAS.html"><span class="pager-label">Next chapter →</span><span class="pager-title">SBAS tests</span></a>
+</nav>
+</main>
+<footer class="doc-footer">© 2007–2026 IP-Solutions Satellite Applications Inc. &nbsp;·&nbsp; <a href="https://ip-solutions.co.jp/">ip-solutions.co.jp</a> &nbsp;·&nbsp; <a href="mailto:support@ip-solutions.jp">Technical support</a><br>This manual is intended for offline use. Product features depend on the installed system and software version.</footer>
+</div></div>
+</body></html>

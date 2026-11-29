@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Scenario output | ReGen User Manual</title>
+<link rel="stylesheet" href="style.css">
+<script src="manual.js" defer></script>
+</head>
+<body class="manual-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="manual-shell">
+<aside class="manual-sidebar" aria-label="Manual navigation"><a class="sidebar-brand" href="index.html" aria-label="ReGen manual home"><span class="brand-symbol">IP</span><span><span class="brand-title">IP-Solutions</span><span class="brand-sub">Engineering manuals</span></span></a><div class="nav-wrap"><a class="nav-home" href="index.html">↗ &nbsp; Manual overview</a><nav class="nav-group" aria-label="GETTING STARTED"><span class="nav-label">GETTING STARTED</span><a class="nav-link" href="BeforeStart.html">Pre-simulation checklist</a><a class="nav-link" href="Software_Installation.html">Software installation</a><a class="nav-link" href="Hardware_Installation.html">Hardware installation</a><a class="nav-link" href="Connectivity.html">Lab connectivity</a><a class="nav-link" href="Default_Simulation.html">Quick-start simulation</a></nav><nav class="nav-group" aria-label="REGEN CONTROL CENTER"><span class="nav-label">REGEN CONTROL CENTER</span><a class="nav-link" href="Time_Position.html">Time, position &amp; duration</a><a class="nav-link" href="Configuration_file.html">ReGen configuration</a><a class="nav-link" href="Signal_file.html">Signal configuration</a><a class="nav-link" href="Signal_power.html">Signal power control</a><a class="nav-link" href="Multi_antenna.html">Multi-antenna / multi-vehicle</a><a class="nav-link" href="Dynamic.html">Dynamic simulation</a><a class="nav-link" href="Antenna_pattern.html">Antenna gain pattern</a></nav><nav class="nav-group" aria-label="SIGNAL OUTPUT"><span class="nav-label">SIGNAL OUTPUT</span><a class="nav-link active" href="Scenario.html">Scenario output</a><a class="nav-link" href="DIF.html">Digitized IF records</a><a class="nav-link" href="DIF_receiver_formats.html">Receiver-compatible DIF formats</a><a class="nav-link" href="SDR_RF_Output.html">Real-time SDR RF output</a><a class="nav-link" href="Trajectory_format.html">ECEF trajectory interface</a></nav><nav class="nav-group" aria-label="RECEIVER TESTING"><span class="nav-label">RECEIVER TESTING</span><a class="nav-link" href="Tests.html">Standard receiver tests</a><a class="nav-link" href="Tests_SBAS.html">SBAS tests</a><a class="nav-link" href="Test_Procedure.html">Detailed test procedure</a><a class="nav-link" href="Test_signals.html">Signal-specific test settings</a></nav><nav class="nav-group" aria-label="REFERENCE &amp; SUPPORT"><span class="nav-label">REFERENCE &amp; SUPPORT</span><a class="nav-link" href="Technical_support.html">Technical support</a><a class="nav-link" href="References.html">References</a><a class="nav-link" href="Proprietary_Notice.html">Proprietary notice</a></nav></div><div class="sidebar-bottom"><strong>ReGen Control Center</strong><br>Offline technical reference<br>IP-Solutions Satellite Applications Inc.</div></aside>
+<div class="manual-stage">
+<div class="topbar"><div class="breadcrumb"><a href="index.html">Manual</a><span class="sep">/</span>
+Signal Output<span class="sep">/</span><strong>Scenario output</strong>
+</div><div class="topbar-right"><span class="status-dot"></span>OFFLINE REFERENCE</div></div>
+<main id="main-content" class="page-body">
+<div class="chapter-heading"><div class="eyebrow">SIGNAL OUTPUT</div><h1>Scenario output</h1></div>
+<article class="article-content">
+<section>
+<p>
+      To enable scenario output, set the following line in <code>default.rgn</code> (see <a href="Configuration_file.html">Configuration File</a>):
+    </p>
+<pre>DIF: 1  // 0=RT, 1=scenario, 2=DIF, 3=IQ DIF</pre>
+<p>
+      Run ReGen and open the <b>File Generation</b> tab. The mode indication shows <b>Scenario only</b>. Line 22 selects the operation; the checkbox cannot change this run into RF or DIF output.
+    </p>
+<p>
+      Select the desired scenario file type (simple or extended) and start the simulation. ReGen generates the scenario without starting RF output or waveform-file writing. The scenario pass ends at its configured duration or trajectory end; Stop cancels it.
+    </p>
+<p>
+      The scenario file is generated in the folder and format defined in the File Generation tab. Filenames include date and time. The default scenario time step is 30 seconds. To change this, use the <b>Simulation Setup</b> tab. For long-duration runs, using high sampling rates is not recommended due to resulting file size.
+    </p>
+<h2 id="sampling-independent">Independent of waveform sampling</h2>
+<p>Mode 1 is available in RF and DIF versions of ReGen at any supported waveform sampling rate. It does not read <code>sigSet_DIF.cfg</code> and does not require a 12.288 MHz executable. The resulting scenario is not tied to the waveform sample clock. Keep the scenario time step in Simulation Setup, normally 30 s, separate from waveform sampling in MS/s.</p>
+<h2 id="sbas-preparation">SBAS preparation</h2>
+<p>During automatic mask preparation, the circular sky chart holds its first computed sky. If an aircraft trajectory ends before the mask preparation horizon, ReGen holds its final position until the configured preparation interval is complete. After “SBAS masks ready” and NAV data preparation, waveform generation restarts at the scenario origin; the sky chart resumes updating and the flight ends at its normal endpoint.</p>
+<p>For a standalone SBAS scenario, select <strong>Extended</strong> and a <strong>30 s scenario interval</strong>; the existing mask writer uses that combination. Mode 1 ends after scenario generation and does not automatically start RF/DIF. For automatic preparation before a waveform run, ReGen selects Extended and 30 s internally, resets the mask cadence for the new pass, and restores the requested output settings afterwards. Unused mask slots may be empty or absent. Cancelling preparation or a failed required-mask/NAV check prevents waveform output. See <a href="Tests_SBAS.html#rx20-example">the revised automatic-start acceptance example</a>.</p>
+<h2 id="scenario-example">Example: scenario only</h2>
+<p>In <code>default.rgn</code>, set line 22 to <code>DIF: 1</code>, keeping the existing position, start epoch, trajectory and duration. Reload the configuration or restart ReGen. Select the simple or extended scenario type and the desired scenario time step, then press Start. The expected result is a scenario file with no RF output and no DIF waveform file. The same procedure applies to the RF and DIF executables; it does not require a change of waveform sampling rate.</p>
+
+<h2>Simple Scenario Format</h2>
+<p>One block per RF output per epoch.</p>
+<pre>
+Line 1: Epoch [milliseconds] (integer)
+Line 2: Satellite count per constellation — GPS, Galileo, GLONASS, BeiDou, NavIC
+Line 3+: For each satellite:
+  PRN,
+  Code phase [m] (excluding ionospheric error),
+  Carrier phase [m] (excluding ionospheric error),
+  Iono error F1 [m],
+  Iono error F2 [m],
+  Iono error F3 [m],
+  Attenuation [dB], 
+  Signal components,
+  Multipath values (number of rays simulated , followed by code delay,carrier delay, attitude, phase values per ray)
+    </pre>
+<p>Example excerpt for epoch 85877.0700 (two RF outputs, GPS):</p>
+<pre>
+85877.0700
+8  0  0  0  0  0
+10  21628612.2731  21628612.2731  0.0000  0.0000  0.0000  5.6  0  0
+...
+32  22162460.0646  22162460.0646  0.0000  0.0000  0.0000  5.8  0  0
+8  0  0  0  0  0
+10  21628682.3875  21628682.3875  0.0000  0.0000  0.0000  5.6  0  0
+...
+32  22162527.9744  22162527.9744  0.0000  0.0000  0.0000  5.8  0  0
+</pre>
+<h2>Extended Scenario Format</h2>
+<p>One block per RF output per epoch.</p>
+<pre>
+Line 1: Epoch [milliseconds] (integer)
+Line 2: Satellite count per constellation — GPS, Galileo, GLONASS, BeiDou, NavIC
+Line 3+: For each satellite:
+  PRN,
+  Code phase [m] (excluding ionospheric error),
+  Carrier phase [m] (excluding ionospheric error),
+  Iono error F1 [m],
+  Iono error F2 [m],
+  Iono error F3 [m],
+  Attenuation [dB], 
+  Azimuth [rad],
+  Elevation [rad],
+  Satellite ECEF X, Y, Z [m],
+  Range [m]
+    </pre>
+<p>Example excerpt:</p>
+<pre>
+10  21628612.2731  21628612.2731  0.0000  0.0000  0.0000  5.609
+-102.641  44.519  -3211272.493  24471288.110  9565607.080  21607461.290
+...
+32  22162460.0646  22162460.0646  0.0000  0.0000  0.0000  5.758
+-43.114  42.773  229942.973  15364851.157  21847797.368  21980342.203
+</pre>
+<p>Extended format is useful for analysis and visualisation, especially where azimuth/elevation and satellite position are required.</p>
+</section>
+</article>
+<nav class="chapter-pager" aria-label="Chapter navigation">
+<a class="pager-link" href="Antenna_pattern.html"><span class="pager-label">← Previous chapter</span><span class="pager-title">Antenna gain pattern</span></a>
+<a class="pager-link next" href="DIF.html"><span class="pager-label">Next chapter →</span><span class="pager-title">Digitized IF records</span></a>
+</nav>
+</main>
+<footer class="doc-footer">© 2007–2026 IP-Solutions Satellite Applications Inc. &nbsp;·&nbsp; <a href="https://ip-solutions.co.jp/">ip-solutions.co.jp</a> &nbsp;·&nbsp; <a href="mailto:support@ip-solutions.jp">Technical support</a><br>This manual is intended for offline use. Product features depend on the installed system and software version.</footer>
+</div></div>
+</body></html>

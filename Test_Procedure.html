@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Detailed test procedure | ReGen User Manual</title>
+<link rel="stylesheet" href="style.css">
+<script src="manual.js" defer></script>
+</head>
+<body class="manual-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="manual-shell">
+<aside class="manual-sidebar" aria-label="Manual navigation"><a class="sidebar-brand" href="index.html" aria-label="ReGen manual home"><span class="brand-symbol">IP</span><span><span class="brand-title">IP-Solutions</span><span class="brand-sub">Engineering manuals</span></span></a><div class="nav-wrap"><a class="nav-home" href="index.html">↗ &nbsp; Manual overview</a><nav class="nav-group" aria-label="GETTING STARTED"><span class="nav-label">GETTING STARTED</span><a class="nav-link" href="BeforeStart.html">Pre-simulation checklist</a><a class="nav-link" href="Software_Installation.html">Software installation</a><a class="nav-link" href="Hardware_Installation.html">Hardware installation</a><a class="nav-link" href="Connectivity.html">Lab connectivity</a><a class="nav-link" href="Default_Simulation.html">Quick-start simulation</a></nav><nav class="nav-group" aria-label="REGEN CONTROL CENTER"><span class="nav-label">REGEN CONTROL CENTER</span><a class="nav-link" href="Time_Position.html">Time, position &amp; duration</a><a class="nav-link" href="Configuration_file.html">ReGen configuration</a><a class="nav-link" href="Signal_file.html">Signal configuration</a><a class="nav-link" href="Signal_power.html">Signal power control</a><a class="nav-link" href="Multi_antenna.html">Multi-antenna / multi-vehicle</a><a class="nav-link" href="Dynamic.html">Dynamic simulation</a><a class="nav-link" href="Antenna_pattern.html">Antenna gain pattern</a></nav><nav class="nav-group" aria-label="SIGNAL OUTPUT"><span class="nav-label">SIGNAL OUTPUT</span><a class="nav-link" href="Scenario.html">Scenario output</a><a class="nav-link" href="DIF.html">Digitized IF records</a><a class="nav-link" href="DIF_receiver_formats.html">Receiver-compatible DIF formats</a><a class="nav-link" href="SDR_RF_Output.html">Real-time SDR RF output</a><a class="nav-link" href="Trajectory_format.html">ECEF trajectory interface</a></nav><nav class="nav-group" aria-label="RECEIVER TESTING"><span class="nav-label">RECEIVER TESTING</span><a class="nav-link" href="Tests.html">Standard receiver tests</a><a class="nav-link" href="Tests_SBAS.html">SBAS tests</a><a class="nav-link active" href="Test_Procedure.html">Detailed test procedure</a><a class="nav-link" href="Test_signals.html">Signal-specific test settings</a></nav><nav class="nav-group" aria-label="REFERENCE &amp; SUPPORT"><span class="nav-label">REFERENCE &amp; SUPPORT</span><a class="nav-link" href="Technical_support.html">Technical support</a><a class="nav-link" href="References.html">References</a><a class="nav-link" href="Proprietary_Notice.html">Proprietary notice</a></nav></div><div class="sidebar-bottom"><strong>ReGen Control Center</strong><br>Offline technical reference<br>IP-Solutions Satellite Applications Inc.</div></aside>
+<div class="manual-stage">
+<div class="topbar"><div class="breadcrumb"><a href="index.html">Manual</a><span class="sep">/</span>
+Receiver Testing<span class="sep">/</span><strong>Detailed test procedure</strong>
+</div><div class="topbar-right"><span class="status-dot"></span>OFFLINE REFERENCE</div></div>
+<main id="main-content" class="page-body">
+<div class="chapter-heading"><div class="eyebrow">RECEIVER TESTING</div><h1>Detailed test procedure</h1></div>
+<article class="article-content">
+
+<ol>
+<li>
+<b>Test Set Up</b><br/><br/>
+<b>Warm-up.</b><br/>
+    1) Power on the simulator using the power switch on the rear panel. The left-most front-panel LED, marked Power, will illuminate red. The simulator is powered from a 5 V DC supply; allow the simulator to warm up for <b>5-10 minutes before powering up the control PC or connecting the USB cable, in order to obtain the best OCXO performance.</b>
+<br/><br/>
+
+    Only after this warm-up period, power on the control PC to which the simulator is connected by USB cable.
+    <br/><br/>
+
+    If the control PC is already on, connect the USB cable to the simulator only after the simulator has warmed up.
+    <br/><br/>
+
+    Disable Internet connections, background services, and any other non-essential software during simulation.
+    <br/>
+    It is recommended that the control PC is kept disconnected from the Internet at all times 
+    and that Windows OS updates are not allowed.  
+    Windows updates create additional CPU load, require additional memory, and may change drivers. These updates may interfere with simulator operation unpredictably.
+    <br/><br/>
+
+    Change the configuration files  as specified in the test procedure below if required, but before starting ReGen software. The ReGen software reads the configuration files on start.
+    <br/><br/>
+
+    2) After the USB cable is connected, wait until the green LED on the front panel, marked Status S1, illuminates. This indicates that all internal PLLs are locked to the OCXO.
+    <br/>
+    Only after the green LED is on, start the simulation by launching ReGen software and clicking the Run button.
+    <br/>
+    The simulator will be programmed and the Status S2 LED will illuminate.
+    <br/><br/>
+
+    After the simulation is stopped, the S1 green LED will remain on, but the S2 LED will switch off until the next run.
+    <br/><br/>
+
+    Sequential runs with the same frequency set can be run without restarting the hardware. Changes of parameters, including signals within the same preset, do not require a hardware restart. The changes must be made in the configuration files before the ReGen control software is started.
+    <br/><br/>
+
+     Sequential simulator runs with the same RF signal preset can be performed without restarting the hardware. For example, if GPS L1 C/A and NavIC L5 were simulated in the first run, the next ReGen run may simulate GPS L1 C/A, NavIC L5, Galileo E1, and Galileo E5a, provided that these signals are supported by the same preset.
+    <br/><br/>
+
+    For example, if preset No. 9 is used, E5b simulation cannot be added without changing the preset to No. 7 and performing a full hardware restart. For hardware restart, the same warm-up time is required. The file with the frequency set must be saved before the restart for the change to take effect.
+    <br/><br/>
+
+    The user can change parameters after the previous simulation has stopped and run the ReGen control software again with the new settings taking effect. These parameters include simulated signals within a preset, time, location, simulation period, orbital parameters, power scenario, vehicle type, and trajectory type.
+    <br/><br/>
+
+    Only a change of the frequency preset, i.e. specification of the centre frequencies for each of four RF channels, requires the starting procedure to be repeated.
+    <br/><br/>
+
+    If the signal preset is changed, switch off the simulator and either disconnect the USB cable on the PC side or power off the PC, and repeat the procedure above.
+    <br/><br/>
+
+    Note that L1 and L5 frequencies exist in all presets for the single RF output model.
+   
+    <br/><br/><div style="color: #A409F7">
+<b>   For the calibrated standard setup, at least two signals should be simulated at the same time in the L1 and L5 RF bands.</b>
+<p> For nominal power-level testing, please use:
+
+</p> <p> <i> - GPS L1CA + Galileo E1B when testing GPS L1;</i>
+</p> <p> <i> - NavIC L5 together with GPS L5 . GPS L1 should also be enabled as required. </i>
+</p></div>
+ <p> This is related to the way the simulator generates the calibrated RF signal environment, including the effective signal floor, combined signal/noise condition, and receiver AGC operating point for a general multi-system simulation case.
+
+
+</p> <p> If you would like to test a single signal only, the recommended procedure is to keep the standard multi-signal configuration and reduce the unwanted signals using the power-control slider with PRN set to 0, so that the setting affects all satellites.
+
+
+</p> <p> Perform a cold start on the receiver after each new simulation run.</p>
+</li>
+<li>
+<b>SBAS testing notes</b><br/><br/>
+    Currently maximum length of SBAS simulation is limited to 4 hours at a time. 
+This parameter is set as default in default.rgn file. 
+<br/>
+    1) Ensure that SBAS is enabled in the <code>sigSet_Replicator.cfg</code> file. GPS L1 C/A must also be enabled.
+     <br/> For SBAS L1 simulation , GPS L1 C/A should be enabled, 
+    for SBAS L5 simulation, GPS L5 must be enabled.
+    <br/>
+<figure>
+<img alt="SBAS simulation" loading="lazy" src="figures/12_9.jpg"/>
+<figcaption>SBAS simulation.</figcaption>
+</figure>
+
+    2) Run ReGen to generate the scenario with 30 s sampling. To do this, open the File Generation tab and check the Generate to file button. The scenario is generated for the length of simulation specified in the configuration file. The Duration numeric field specifies the length for DIF generation and is not used for scenario generation. The update rate in the Simulator Setup tab should be set to 30 sec. This is the default value and does not need to be changed if it has not been modified by the user.
+    <br/>
+       If scenario or DIF files are generated they are written into the <code>C:/IRX</code> folder by default, or into the <code>D:/IRX</code> folder, depending on the settings in the <code>default.rgn</code> configuration file.
+    <br/>
+<figure>
+<img alt="Scenario simulation" loading="lazy" src="figures/11_1.jpg"/>
+<figcaption>Scenario simulation.</figcaption>
+</figure>
+
+    Click the Start button. The LED next to the Start button will become red, and the clock dial will change to display the length of the simulation, which is set in the <code>default.rgn</code> file. The minute hand on the dial and the progress bar will show the progress of the simulation.
+    <br/><br/>
+
+    Wait until the file is generated, at which point the LED will switch off. Note that initially, before the simulation is started, whether RF, DIF, or scenario generation, the clock dial does not provide meaningful information.
+    <br/><br/>
+
+    The simulation can be stopped by clicking the Stop button.
+
+    <figure>
+<img alt="Scenario simulation" loading="lazy" src="figures/11_2.jpg"/>
+<figcaption>Scenario simulation.</figcaption>
+</figure>
+
+    If the user position or simulation time is changed, scenario generation must be repeated for the new conditions.
+    <br/><br/>
+
+    3) Run RF simulation.
+    <br/><br/>
+
+    For details, please refer to <a href="Tests_SBAS.html">SBAS testing section</a>.
+    <br/><br/>
+
+    For the full set of SBAS-related tests under interference conditions in accordance with DO-229 requirements, the matching noise and interference unit from IP-Solutions is required.
+    <br/><br/>
+
+    For the corresponding SBAS L1 and L5 signals to be simulated, GPS L1 C/A on L1 and GPS L5 must be enabled.
+    <br/><br/>
+</li>
+<li>
+<h2>Sensitivity test</h2>
+<b>ReGen provides the user with three methods for sensitivity testing.</b>
+<p>1. Using GUI power control.</p>
+<p>2. Using predefined signal power settings.</p>
+<p>3. Using scenario-defined signal power. For details, refer to <a href="Signal_power.html">Signal power control</a>.</p>
+
+    The first two methods are used below as examples.
+    <br/><br/>
+<b>Power level.</b><br/>
+    
+    For sensitivity tests using GUI and scenario, set signals for GPS L1, SBAS, Galileo E1 and NavIC L5 , GPS L5 and Galileo E5a enabled and preset to 0-equalized in the <code>sigSet_Replicator.cfg</code> file..
+    <figure>
+<img alt="Sensitivity test" loading="lazy" src="figures/12_3.jpg"/>
+<figcaption>Sensitivity test.</figcaption>
+</figure>
+    
+    Slider value 0 corresponds to the nominal signal level in power presets 0, 
+    for equalised satellite power in the <code>sigSet_Replicator.cfg</code> file.
+    <br/><br/>
+Slider value 0 corresponds to the  signal level 5 dB higher than nominal for the satellite with highest power
+ in power presets 2,3, for 1-dB and 3-dB ladder step power in the <code>sigSet_Replicator.cfg</code> file.
+    <br/><br/>
+
+    For power generated by scenario, the power level at slider value 0 corresponds to a power higher than nominal, providing conditions closer to standard receiver operation using an active antenna. The user can add additional power with GUI control.
+    <br/><br/>
+
+    Note that for GUI slider values higher than +5 dB, the power increase observed by the receiver may be affected by receiver AGC and should not be used for sensitivity testing.
+        <br/><br/> For higher sensitivity tests of Navic set GPS L5 and Galileo E5a to 0 , disabled. The NavIC L5 will be generated with power 7 dB lower, so 0 value of the power slider will correspond to the level 7 dB lower than nominal for NavIC L5. The GPS L1 , Galileo E1 will still hava  0 value of the power slider will correspond to the nominal signal level.  
+
+    <figure>
+<img alt="Sensitivity test" loading="lazy" src="figures/11_4.jpg"/>
+<figcaption>The preset for equalised satellite power.</figcaption>
+</figure>
+<b>Acquisition and Tracking Sensitivity test: GUI power control</b><br/><br/>
+
+    Click the Models switch in the upper-right corner of the main window to display the simulator parameters panel and open the Power controls tab.
+    <br/><br/>
+
+    The power slider allows the signal power of the selected signal to be changed for each satellite, or for the whole constellation, with 0.1 dB resolution.
+    <br/><br/>
+
+    The arrows at the top and bottom of the slider allow the signal power to be changed with 1 dB resolution. To use 0.1 dB resolution, use the numerical input window at the bottom of the slider.
+    <br/><br/>
+
+    Choose the constellation and satellite number, PRN, in the input windows. For the dual RF output model, an antenna output should also be selected.
+
+    <figure>
+<img alt="Sensitivity test" loading="lazy" src="figures/9_4.jpg"/>
+<figcaption>The test is conducted with power control for all satellites, PRN set to 0, and ladder set in the configuration file.</figcaption>
+</figure>
+
+    To change the power for all satellites in the constellation, the satellite number should be set to 0.
+    <br/><br/>
+    
+    If the power for any particular satellite is changed , it will be added to the
+    existing power level, if it is set by scenario, ladder preset or common change of power for all satellites by the GUI slide.
+    <br/>
+    The changes of the power for all satellites will add chosen power to all satellites. To find out the particular satellite power level set by GUI after a few changes, select PRN number on the slide window and clsik on the enter button. The satellite power will be displayed by the slider.
+    
+    <b>1. Acquisition/tracking sensitivity test</b><br/><br/>
+
+    Set the power preset to 0 for equalised satellite power in the <code>sigSet_Replicator.cfg</code> file.
+    <br/><br/>
+
+    Run the simulation. Set signal power for the whole constellation, PRN = 0, to -35 on the slider, then set one satellite to 0.
+    <br/><br/>
+
+    Decrease its power until the receiver can no longer acquire it reliably.
+    <br/><br/>
+<figure>
+<img alt="sensitivity test" loading="lazy" src="figures/11_5.jpg"/>
+<figcaption>Sensitivity test.</figcaption>
+</figure>
+    Check acquisition probability and time-to-first-acquisition.
+    <br/><br/>
+  To adjust SBAS power if required, use the same power-control instruments as for GPS satellites. The PRN assigned to each simulated SBAS satellite is as follows:
+    <br/><br/>
+<table>
+<thead>
+<tr>
+<th>Internal PRN</th>
+<th>SBAS PRN</th>
+<th>System / satellite</th>
+<th>Validity note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>33</td>
+<td>127</td>
+<td>GAGAN, GSAT-8</td>
+<td>Jun 2030</td>
+</tr>
+<tr>
+<td>34</td>
+<td>128</td>
+<td>GAGAN, GSAT-10</td>
+<td>Jun 2030</td>
+</tr>
+<tr>
+<td>35</td>
+<td>132</td>
+<td>GAGAN, GSAT-15</td>
+<td>Nov 2025</td>
+</tr>
+<tr>
+<td>36</td>
+<td>121</td>
+<td>EGNOS, Eutelsat 5WB</td>
+<td>May 2031</td>
+</tr>
+<tr>
+<td>37</td>
+<td>123</td>
+<td>EGNOS, ASTRA 5B</td>
+<td>May 2031</td>
+</tr>
+<tr>
+<td>38</td>
+<td>136</td>
+<td>EGNOS, HOTBIRD 13G</td>
+<td>May 2031</td>
+</tr>
+<tr>
+<td>39</td>
+<td>129</td>
+<td>MSAS</td>
+<td>Sep 2029</td>
+</tr>
+</tbody>
+</table>
+<br/>
+
+    For the full set of SBAS-related tests under interference conditions in accordance with DO-229 requirements, the matching IP-Solutions noise and interference unit is required.
+    <br/>
+<b>2. Quick acquisition sensitivity test</b><br/><br/>
+
+    Set the power preset to 2, 1 dB ladder, or 3, 3 dB ladder, for satellite power in the <code>sigSet_Replicator.cfg</code> file. Note that Test 1 may give more accurate results.
+
+    <figure>
+<img alt="Sensitivity test" loading="lazy" src="figures/12_0.jpg"/>
+<figcaption>GPS L1 C/A and NavIC L5 with 1 dB ladder preset. DUT: u-blox 9.</figcaption>
+</figure>
+<figure>
+<img alt="Sensitivity test" loading="lazy" src="figures/12_5.jpg"/>
+<figcaption>GPS L1 C/A and NavIC L5 with 1 dB ladder preset. DUT: Septentrio Mosaic.</figcaption>
+</figure>
+<figure>
+<img alt="Sensitivity test" loading="lazy" src="figures/12_4.jpg"/>
+<figcaption>GUI control slider set to PRN 0 may be used to apply additional power reduction to the signals while keeping the ladder. DUT: u-blox 9.</figcaption>
+</figure>
+<b>Near-far / dynamic range.</b><br/>
+    Keeping the tested satellite at minimum power, increase the power for another satellite up to the maximum.
+    <br/><br/>
+</li>
+<li>
+<b>Position accuracy test</b><br/>
+<i>Goal:</i> Verify horizontal and vertical error within the data-sheet specification.<br/>
+    • Load <code>static.cfg</code>, with fixed latitude, longitude, and altitude.<br/>
+    • Run for 30 min and log NMEA <code>$GPGGA</code>.<br/>
+    • Compute RMS error ≤ 2 m, placeholder limit.
+
+    <figure>
+<img alt="Accuracy test" loading="lazy" src="figures/9_1.jpg"/>
+<figcaption>Example of u-blox and Septentrio receiver accuracy test. Dual-frequency GPS, dual-frequency NavIC, SBAS, and MSAS signals are simulated.</figcaption>
+</figure>
+<figure>
+<img alt="Accuracy test" loading="lazy" src="figures/9_2.jpg"/>
+<figcaption>u-blox scatter plot. The plot is centred at the true position with position scatter within two metres.</figcaption>
+</figure>
+<figure>
+<img alt="Sensitivity test" loading="lazy" src="figures/9_5.jpg"/>
+<figcaption>Two different signals for position with the same coordinates as in the accuracy test are simulated in the sensitivity test. Each RF output has a u-blox receiver connected. The ladder test shows that u-blox keeps tracking signals with 40 dB-Hz and 9 dB-Hz.</figcaption>
+</figure>
+<figure>
+<img alt="Accuracy test" loading="lazy" src="figures/9_6.jpg"/>
+<figcaption>Accuracy test with longer runs to ensure that the accuracy persists across ephemeris change.</figcaption>
+</figure>
+</li>
+<li>
+<b>Velocity accuracy test</b><br/>
+<i>Goal:</i> Verify receiver velocity output.<br/>
+<i>Test procedure:</i><br/>Generate trajectory with required velocity,
+    using Trajectory generator. <br/>To generate specific velocity , one can use
+    for example acceleration and straight segments .
+    <br/>
+    • Load the generated  trajectory file, run the simulation and compare the measured
+    velocity with simulated .<br/>
+<figure>
+<img alt="Accuracy test" loading="lazy" src="figures/7_3.jpg"/>
+<figcaption>Car trajectory load.</figcaption>
+</figure>
+<figure>
+<img alt="Accuracy test" loading="lazy" src="figures/7_0.jpg"/>
+<figcaption>Example of u-blox velocity test. Car.
+      	The measured velocity shown 
+      	 V=240.41km/h 
+      	The trajectory was generated with trajectory generator</figcaption>
+</figure>
+<figure>
+<img alt="Accuracy test" loading="lazy" src="figures/7_1.jpg"/>
+<figcaption>Example of u-blox velocity test. Car simulation.The measured velocity shown  
+      	 V=196.1 km/h 
+      	The trajectory was generated with trajectory generator</figcaption>
+</figure>
+<figure>
+<img alt="Accuracy test" loading="lazy" src="figures/7_8.jpg"/>
+<figcaption>Example of u-blox velocity test with ReGen simulator. LEO satellite is simulated.
+       Courtesy of ESA project.</figcaption>
+</figure>
+<figure>
+<img alt="Accuracy test" loading="lazy" src="figures/7_9.jpg"/>
+<figcaption>Example of u-blox velocity test with ReGen simulator. LEO satellite is simulated.
+      	Courtesy of ESA  . The measured velocity shown V=7,351.99m/s = 26,467.2 km/h
+      	The trajectory was generated by ESA</figcaption>
+</figure>
+</li>
+</ol>
+
+</article>
+<nav class="chapter-pager" aria-label="Chapter navigation">
+<a class="pager-link" href="Tests_SBAS.html"><span class="pager-label">← Previous chapter</span><span class="pager-title">SBAS tests</span></a>
+<a class="pager-link next" href="Test_signals.html"><span class="pager-label">Next chapter →</span><span class="pager-title">Signal-specific test settings</span></a>
+</nav>
+</main>
+<footer class="doc-footer">© 2007–2026 IP-Solutions Satellite Applications Inc. &nbsp;·&nbsp; <a href="https://ip-solutions.co.jp/">ip-solutions.co.jp</a> &nbsp;·&nbsp; <a href="mailto:support@ip-solutions.jp">Technical support</a><br>This manual is intended for offline use. Product features depend on the installed system and software version.</footer>
+</div></div>
+</body></html>

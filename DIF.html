@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Digitized IF records | ReGen User Manual</title>
+<link rel="stylesheet" href="style.css">
+<script src="manual.js" defer></script>
+</head>
+<body class="manual-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="manual-shell">
+<aside class="manual-sidebar" aria-label="Manual navigation"><a class="sidebar-brand" href="index.html" aria-label="ReGen manual home"><span class="brand-symbol">IP</span><span><span class="brand-title">IP-Solutions</span><span class="brand-sub">Engineering manuals</span></span></a><div class="nav-wrap"><a class="nav-home" href="index.html">↗ &nbsp; Manual overview</a><nav class="nav-group" aria-label="GETTING STARTED"><span class="nav-label">GETTING STARTED</span><a class="nav-link" href="BeforeStart.html">Pre-simulation checklist</a><a class="nav-link" href="Software_Installation.html">Software installation</a><a class="nav-link" href="Hardware_Installation.html">Hardware installation</a><a class="nav-link" href="Connectivity.html">Lab connectivity</a><a class="nav-link" href="Default_Simulation.html">Quick-start simulation</a></nav><nav class="nav-group" aria-label="REGEN CONTROL CENTER"><span class="nav-label">REGEN CONTROL CENTER</span><a class="nav-link" href="Time_Position.html">Time, position &amp; duration</a><a class="nav-link" href="Configuration_file.html">ReGen configuration</a><a class="nav-link" href="Signal_file.html">Signal configuration</a><a class="nav-link" href="Signal_power.html">Signal power control</a><a class="nav-link" href="Multi_antenna.html">Multi-antenna / multi-vehicle</a><a class="nav-link" href="Dynamic.html">Dynamic simulation</a><a class="nav-link" href="Antenna_pattern.html">Antenna gain pattern</a></nav><nav class="nav-group" aria-label="SIGNAL OUTPUT"><span class="nav-label">SIGNAL OUTPUT</span><a class="nav-link" href="Scenario.html">Scenario output</a><a class="nav-link active" href="DIF.html">Digitized IF records</a><a class="nav-link" href="DIF_receiver_formats.html">Receiver-compatible DIF formats</a><a class="nav-link" href="SDR_RF_Output.html">Real-time SDR RF output</a><a class="nav-link" href="Trajectory_format.html">ECEF trajectory interface</a></nav><nav class="nav-group" aria-label="RECEIVER TESTING"><span class="nav-label">RECEIVER TESTING</span><a class="nav-link" href="Tests.html">Standard receiver tests</a><a class="nav-link" href="Tests_SBAS.html">SBAS tests</a><a class="nav-link" href="Test_Procedure.html">Detailed test procedure</a><a class="nav-link" href="Test_signals.html">Signal-specific test settings</a></nav><nav class="nav-group" aria-label="REFERENCE &amp; SUPPORT"><span class="nav-label">REFERENCE &amp; SUPPORT</span><a class="nav-link" href="Technical_support.html">Technical support</a><a class="nav-link" href="References.html">References</a><a class="nav-link" href="Proprietary_Notice.html">Proprietary notice</a></nav></div><div class="sidebar-bottom"><strong>ReGen Control Center</strong><br>Offline technical reference<br>IP-Solutions Satellite Applications Inc.</div></aside>
+<div class="manual-stage">
+<div class="topbar"><div class="breadcrumb"><a href="index.html">Manual</a><span class="sep">/</span>
+Signal Output<span class="sep">/</span><strong>Digitized IF records</strong>
+</div><div class="topbar-right"><span class="status-dot"></span>OFFLINE REFERENCE</div></div>
+<main id="main-content" class="page-body">
+<div class="chapter-heading"><div class="eyebrow">SIGNAL OUTPUT</div><h1>Digitized IF records</h1></div>
+<article class="article-content">
+<section>
+<p class="note">
+      To enable DIF output, set the following line in <code>default.rgn</code> (see
+      <a href="Configuration_file.html">Configuration File</a>):
+    </p>
+<pre><code>DIF: 2  // 0=RT, 1=scenario, 2=DIF, 3=IQ DIF</code></pre>
+<p class="note">
+      Run the matching DIF executable and open the <b>File Generation</b> tab. The mode indication shows <b>Write DIF</b>. Line 22 selects the operation; the checkbox cannot override it or start RF output.
+    </p>
+<p class="note">Select the receiver format in <code>C:\IRX\sigSet_DIF.cfg</code> and start the simulation. The receiver format is separate from the RF preset in <code>sigSet_Replicator.cfg</code>. See <a href="DIF_receiver_formats.html">receiver-compatible DIF formats</a>.</p>
+<p class="note">
+      The DIF file is generated with a filename that includes date and time. The default record length is
+      defined by the first number in line 11 (8 in this example):
+    </p>
+<pre><code>Duration[min]: 8 240 0</code></pre>
+<p class="note">
+      The progress of generation is shown by the progress bar. While the DIF file is generated, the LED near
+      the <b>Stop</b> button will be red. The sky view is generated during the simulation.
+    </p>
+<p class="note">
+      An automatic name for a DIF signal with a time mark will appear in the DIF signal filename textbox.
+      The specified DIF file will be generated in <code>C:\IRX</code> when <code>Drive: 1</code>, or <code>D:\IRX</code> when <code>Drive: 0</code> in <code>default.rgn</code>.
+    </p>
+<h2 id="sbas-preparation">SBAS preparation and other output modes</h2>
+<p>With SBAS enabled, ReGen first runs an internal Extended scenario at 30 s intervals and regenerates all ten mask files. It then restores the requested mode, waveform duration and starting epoch, and completes NAV preparation. Missing, empty, malformed or insufficient consumed mask data prevents file output. Preparation and its NAV-coverage margin are not added to the waveform duration. Stop during preparation cancels the request. See <a href="Tests_SBAS.html#rx20-example">the revised one-start GPS L1 + SBAS acceptance example</a>.</p>
+<p>Use <code>DIF: 1</code> for a scenario only, with any supported waveform sampling rate. Use <code>DIF: 3</code> for the existing IQ DIF output. Mode selection does not change the executable's waveform sampling rate or extend its supported signal set.</p>
+<p>Unused SBAS mask slots may be empty or absent and are skipped during NAV preparation. Only masks required by the scenario are mandatory; a required mask-read error still prevents output.</p>
+<h2 id="rx20-example">Example: RX20 to ARAMIS</h2>
+<p>Select <code>RX20</code> in <code>C:\IRX\sigSet_DIF.cfg</code>, set <code>DIF: 2</code> in <code>default.rgn</code>, and enable GPS L1 C/A in the signal configuration. Set the first duration value to one minute, for example <code>Duration[min]: 1 240 0</code>, preserving the other run settings. Start the DIF executable and note the output filename shown in File Generation. Open that file in ARAMIS PP mode with receiver format 20. Check acquisition, sustained tracking, broadcast data and the position against the configured scenario.</p>
+<h2 id="iq-output">Mode 3: complex IQ file output</h2>
+<p>Set <code>DIF: 3</code> on the existing line 22 of <code>C:\IRX\default.rgn</code>, then restart ReGen or reload the configuration. The File Generation indication is <b>Write IQ DIF</b>. This is a file output operation, available with the SDR, Replicator and receiver-sampling executables. It does not start RF transmission. The sampling rate is the rate implemented by the executable; changing the output mode does not change that clock.</p>
+<p><code>sigSet_DIF.cfg</code> selects receiver-compatible packing for mode 2 only. Mode 3 does not read it and does not use RX13/RX18/RX20 packing. Keep all configuration files in <code>C:\IRX</code>. The <code>Drive</code> setting selects the destination for generated data, not the configuration location.</p>
+<p>The current IQ stream represents <b>one antenna and the L1 band</b>: GPS L1 C/A is required, with optional selected Galileo E1 and SBAS L1. QZSS L1 C/A requires an executable with QZSS slots enabled. Unsupported bands remain unavailable; this mode does not silently combine L1 and L5 into one IQ channel. In the receiver-sampling executable, clear both A2 and A3 before starting mode 3. Keep mode 2 / RX13 for the three-antenna COM test. A compiled capacity of three or eight antennas does not itself prevent a one-active-antenna IQ run.</p>
+<h3>File layout and sample rate</h3>
+<p>The generated filename ends in <code>_IQ_&lt;run-id&gt;.dif</code>, accompanied by <code>.dif.json</code>. The sample file is headerless, little-endian signed 16-bit interleaved <code>I0,Q0,I1,Q1,...</code>, using SC16_Q11 scaling. Each complex sample occupies four bytes. The digital IF is zero and the RF centre is GPS/Galileo/SBAS L1, 1575.42 MHz. This is not ARAMIS receiver format 3, RX13 or RX20; use a reader/playback system that accepts this IQ layout.</p>
+<p>The existing converter filters and decimates the generated real IF. In the default IQ configuration, the complex output rate is one quarter of the generated real-sample rate:</p>
+<table><thead><tr><th>Real source rate</th><th>Complex IQ rate</th><th>Bytes per second</th><th>Bytes for 60 seconds</th></tr></thead><tbody>
+<tr><td>12.288 MS/s</td><td>3.072 MS/s</td><td>12,288,000</td><td>737,280,000</td></tr>
+<tr><td>16.368 MS/s</td><td>4.092 MS/s</td><td>16,368,000</td><td>982,080,000</td></tr>
+<tr><td>16.384 MS/s</td><td>4.096 MS/s</td><td>16,384,000</td><td>983,040,000</td></tr>
+</tbody></table>
+<p>Use <code>sample_rate_hz</code> in the JSON for playback, not <code>source_sample_rate_hz</code>. The JSON also records the actual source IF, decimation, filter passband/stopband, group delay, clipping count, sample count and completion result. The IQ filtering is not lossless full-band recording of the original real IF. Higher source sampling does not bypass the signal selection or valid-IF checks. Do not assume that an arbitrary sampling rate is implemented by a particular executable.</p>
+<h3>Runnable example: one-minute L1 IQ file</h3>
+<p>Keep the current scenario date, time and position. Set <code>DIF: 3</code> and the first duration value to one minute, for example <code>Duration[min]: 1 240 0</code>. Select GPS L1 C/A only for the first check; disable SBAS for this isolation run. Clear A2 and A3 in the receiver-sampling executable, restart ReGen, and start once. No SDR/RF hardware is needed for file generation.</p>
+<p>Check the displayed output filename, the existence of both sample and JSON files, <code>finalized: true</code>, <code>result: 0</code>, and <code>bytes = 4 * complex_samples</code>. For a completed 60-second run with default decimation, compare the byte count with the table above. Preserve both files. Then repeat with Galileo E1 enabled. SBAS uses the normal automatic mask preparation and NAV checks. Put the JSON and ReGen IQ log in the test folder for analysis; no separate user-side script is required.</p>
+<p><b>Verification status:</b> the IQ converter, mixer, encoding, file counts and metadata have passed portable component tests. Those tests do not constitute a complete Windows/CVI build or receiver/RF playback acceptance. Filter startup is zero-history, the filter delay is recorded, and the tail is not appended; all streams must use the recorded timing convention.</p>
+
+<h2 id="legacy-formats">Receiver-compatible and legacy DIF formats</h2>
+<p>Mode 2 uses the selected RX13/RX18/RX20 layout described in <a href="DIF_receiver_formats.html">Receiver-compatible DIF formats</a>. These profiles use 1-bit real samples per RF stream. The following older 2-bit and 8-bit layouts are retained as a reference for existing recordings; they are not the RX20 bit layout.</p>
+
+<p class="note">
+      The file format for 8-bit resolution (available on demand) is a stream of 8-bit <code>char</code> values.
+      The file format for 2-bit resolution (standard option) is as follows: each <code>char</code> word in the
+      file contains four 2-bit data. This data can be processed by the Aramis receiver.
+    </p>
+<p class="note">
+      To implement unpacking in a user application such as a software receiver or RF playback system, one can
+      use a similar code to below.
+    </p>
+<pre><code>
+<span class="cmt">// Packs 4 bytes into 32-bit word</span>
+<span class="kw">#define</span> <span class="kw">PACK</span>(c0, c1, c2, c3) \
+    (((<span class="id">uint32_t</span>)(<span class="id">uint8_t</span>)(c0) &lt;&lt; <span class="num">24</span>) | \
+    ((<span class="id">uint32_t</span>)(<span class="id">uint8_t</span>)(c1) &lt;&lt; <span class="num">16</span>) | \
+    ((<span class="id">uint32_t</span>)(<span class="id">uint8_t</span>)(c2) &lt;&lt; <span class="num">8</span>) | \
+    ((<span class="id">uint32_t</span>)(<span class="id">uint8_t</span>)(c3)))
+
+<span class="id">FPGA_PACKING</span> = <span class="num">1</span>;
+
+<span class="cmt">//16/16/32/16 MS x 2 BIT :</span>
+<span class="id">receiverReadFormat</span> = <span class="id">REGEN_7</span>;
+<span class="cmt">// ....</span>
+<span class="kw">if</span> (<span class="id">receiverReadFormat</span> == <span class="id">REGEN_7</span>) <span class="cmt">// 16+16+32+16 x 2 bit</span>
+{
+  <span class="kw">for</span> (<span class="id">int</span> i = <span class="num">0</span>; i &lt; <span class="id">numread</span>; i = i + <span class="num">32</span>)
+  {
+    <span class="id">unsigned char</span> <span class="id">itemp1</span>[<span class="num">4</span>];
+    <span class="id">unsigned char</span> <span class="id">itemp2</span>[<span class="num">4</span>];
+    <span class="id">unsigned char</span> <span class="id">itemp3</span>[<span class="num">4</span>];
+    <span class="id">unsigned char</span> <span class="id">itemp4</span>[<span class="num">4</span>];
+
+    <span class="id">unsigned char</span> <span class="id">td</span>[<span class="num">8</span>];
+    <span class="kw">for</span> (<span class="id">int</span> j = <span class="num">0</span>; j &lt; <span class="num">4</span>; j++)
+    {
+      <span class="cmt">// takes 8 bytes from file to rearrange to 32-bit word</span>
+      <span class="id">td</span>[<span class="num">0</span>] = <span class="id">readBufLarge</span>[i + j * <span class="num">8</span>];
+      <span class="id">td</span>[<span class="num">1</span>] = <span class="id">readBufLarge</span>[i + j * <span class="num">8</span> + <span class="num">1</span>];
+      <span class="id">td</span>[<span class="num">2</span>] = <span class="id">readBufLarge</span>[i + j * <span class="num">8</span> + <span class="num">2</span>];
+      <span class="id">td</span>[<span class="num">3</span>] = <span class="id">readBufLarge</span>[i + j * <span class="num">8</span> + <span class="num">3</span>];
+      <span class="id">td</span>[<span class="num">4</span>] = <span class="id">readBufLarge</span>[i + j * <span class="num">8</span> + <span class="num">4</span>];
+      <span class="id">td</span>[<span class="num">5</span>] = <span class="id">readBufLarge</span>[i + j * <span class="num">8</span> + <span class="num">5</span>];
+      <span class="id">td</span>[<span class="num">6</span>] = <span class="id">readBufLarge</span>[i + j * <span class="num">8</span> + <span class="num">6</span>];
+      <span class="id">td</span>[<span class="num">7</span>] = <span class="id">readBufLarge</span>[i + j * <span class="num">8</span> + <span class="num">7</span>];
+
+      <span class="cmt">// forms 1 byte for GPS L1</span>
+      <span class="id">itemp1</span>[j] = ((<span class="id">td</span>[<span class="num">0</span>]) &amp; <span class="num">0x80</span>) | ((<span class="id">td</span>[<span class="num">1</span>] &gt;&gt; <span class="num">1</span>) &amp; <span class="num">0x40</span>) |
+                     ((<span class="id">td</span>[<span class="num">2</span>] &gt;&gt; <span class="num">2</span>) &amp; <span class="num">0x20</span>) | ((<span class="id">td</span>[<span class="num">3</span>] &gt;&gt; <span class="num">3</span>) &amp; <span class="num">0x10</span>) |
+                     ((<span class="id">td</span>[<span class="num">4</span>] &gt;&gt; <span class="num">4</span>) &amp; <span class="num">0x08</span>) | ((<span class="id">td</span>[<span class="num">5</span>] &gt;&gt; <span class="num">5</span>) &amp; <span class="num">0x04</span>) |
+                     ((<span class="id">td</span>[<span class="num">6</span>] &gt;&gt; <span class="num">6</span>) &amp; <span class="num">0x02</span>) | ((<span class="id">td</span>[<span class="num">7</span>] &gt;&gt; <span class="num">7</span>) &amp; <span class="num">0x01</span>);
+
+      <span class="id">itemp2</span>[j] = ((<span class="id">td</span>[<span class="num">0</span>] &lt;&lt; <span class="num">2</span>) &amp; <span class="num">0x80</span>) | ((<span class="id">td</span>[<span class="num">1</span>] &lt;&lt; <span class="num">1</span>) &amp; <span class="num">0x40</span>) |
+                     ((<span class="id">td</span>[<span class="num">2</span>]) &amp; <span class="num">0x20</span>) | ((<span class="id">td</span>[<span class="num">3</span>] &gt;&gt; <span class="num">1</span>) &amp; <span class="num">0x10</span>) |
+                     ((<span class="id">td</span>[<span class="num">4</span>] &gt;&gt; <span class="num">2</span>) &amp; <span class="num">0x08</span>) | ((<span class="id">td</span>[<span class="num">5</span>] &gt;&gt; <span class="num">3</span>) &amp; <span class="num">0x04</span>) |
+                     ((<span class="id">td</span>[<span class="num">6</span>] &gt;&gt; <span class="num">4</span>) &amp; <span class="num">0x02</span>) | ((<span class="id">td</span>[<span class="num">7</span>] &gt;&gt; <span class="num">5</span>) &amp; <span class="num">0x01</span>);
+    }
+
+    <span class="id">iItem</span> = (*<span class="id">pWrite</span> / <span class="id">PACK_SIZE</span> + i / <span class="num">32</span>) % (<span class="id">XIFBUF_SIZE_16</span>);
+
+    <span class="cmt">// write 32-bit word to buffer</span>
+    <span class="id">XRF_1</span>[<span class="id">iItem</span>] = <span class="id">PACK</span>(<span class="id">itemp2</span>[0], <span class="id">itemp2</span>[1], <span class="id">itemp2</span>[2], <span class="id">itemp2</span>[3]);
+    <span class="id">XRF_2</span>[<span class="id">iItem</span>] = <span class="id">PACK</span>(<span class="id">itemp1</span>[0], <span class="id">itemp1</span>[1], <span class="id">itemp1</span>[2], <span class="id">itemp1</span>[3]);
+  }
+
+  <span class="cmt">// GLONASS section simplified ...</span>
+  <span class="kw">for</span> (<span class="id">int</span> i = <span class="num">0</span>; i &lt; <span class="id">numread</span>; i = i + <span class="num">16</span>)
+  {
+    <span class="id">unsigned char</span> <span class="id">itemp3</span>[<span class="num">4</span>];
+    <span class="id">unsigned char</span> <span class="id">td</span>[<span class="num">4</span>];
+    <span class="kw">for</span> (<span class="id">int</span> j = <span class="num">0</span>; j &lt; <span class="num">4</span>; j++)
+    {
+      <span class="id">td</span>[<span class="num">0</span>] = <span class="id">readBufLarge</span>[i + j * <span class="num">4</span>];
+      <span class="id">td</span>[<span class="num">1</span>] = <span class="id">readBufLarge</span>[i + j * <span class="num">4</span> + <span class="num">1</span>];
+      <span class="id">td</span>[<span class="num">2</span>] = <span class="id">readBufLarge</span>[i + j * <span class="num">4</span> + <span class="num">2</span>];
+      <span class="id">td</span>[<span class="num">3</span>] = <span class="id">readBufLarge</span>[i + j * <span class="num">4</span> + <span class="num">3</span>];
+      <span class="id">itemp3</span>[j] = ((<span class="id">td</span>[<span class="num">0</span>] &lt;&lt; <span class="num">5</span>) &amp; <span class="num">0x80</span>);
+    }
+    <span class="id">iItem</span> = ((*<span class="id">pWrite</span>) * <span class="num">2</span> / <span class="id">PACK_SIZE</span> + i / <span class="num">16</span>) % (<span class="id">XIFBUF_SIZE_32</span>);
+    <span class="id">XRF_3</span>[<span class="id">iItem</span>] = <span class="id">PACK</span>(<span class="id">itemp3</span>[0], <span class="id">itemp3</span>[1], <span class="id">itemp3</span>[2], <span class="id">itemp3</span>[3]);
+  }
+
+  <span class="id">iAdd</span> = <span class="id">numread</span> * <span class="id">FPGA_PACKING</span>;
+}
+</code></pre>
+<figure>
+<img alt="DIF processing with SDR example" loading="lazy" src="figures/7_4.jpg"/>
+<figcaption>ARAMIS Receiver operation with simulated signal — positioning scatter, tracking, acquisition window. Adjustable S/N for weak-signal tests.</figcaption>
+</figure>
+
+</section>
+</article>
+<nav class="chapter-pager" aria-label="Chapter navigation">
+<a class="pager-link" href="Scenario.html"><span class="pager-label">← Previous chapter</span><span class="pager-title">Scenario output</span></a>
+<a class="pager-link next" href="DIF_receiver_formats.html"><span class="pager-label">Next chapter →</span><span class="pager-title">Receiver-compatible DIF formats</span></a>
+</nav>
+</main>
+<footer class="doc-footer">© 2007–2026 IP-Solutions Satellite Applications Inc. &nbsp;·&nbsp; <a href="https://ip-solutions.co.jp/">ip-solutions.co.jp</a> &nbsp;·&nbsp; <a href="mailto:support@ip-solutions.jp">Technical support</a><br>This manual is intended for offline use. Product features depend on the installed system and software version.</footer>
+</div></div>
+</body></html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Antenna gain pattern | ReGen User Manual</title>
+<link rel="stylesheet" href="style.css">
+<script src="manual.js" defer></script>
+</head>
+<body class="manual-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="manual-shell">
+<aside class="manual-sidebar" aria-label="Manual navigation"><a class="sidebar-brand" href="index.html" aria-label="ReGen manual home"><span class="brand-symbol">IP</span><span><span class="brand-title">IP-Solutions</span><span class="brand-sub">Engineering manuals</span></span></a><div class="nav-wrap"><a class="nav-home" href="index.html">↗ &nbsp; Manual overview</a><nav class="nav-group" aria-label="GETTING STARTED"><span class="nav-label">GETTING STARTED</span><a class="nav-link" href="BeforeStart.html">Pre-simulation checklist</a><a class="nav-link" href="Software_Installation.html">Software installation</a><a class="nav-link" href="Hardware_Installation.html">Hardware installation</a><a class="nav-link" href="Connectivity.html">Lab connectivity</a><a class="nav-link" href="Default_Simulation.html">Quick-start simulation</a></nav><nav class="nav-group" aria-label="REGEN CONTROL CENTER"><span class="nav-label">REGEN CONTROL CENTER</span><a class="nav-link" href="Time_Position.html">Time, position &amp; duration</a><a class="nav-link" href="Configuration_file.html">ReGen configuration</a><a class="nav-link" href="Signal_file.html">Signal configuration</a><a class="nav-link" href="Signal_power.html">Signal power control</a><a class="nav-link" href="Multi_antenna.html">Multi-antenna / multi-vehicle</a><a class="nav-link" href="Dynamic.html">Dynamic simulation</a><a class="nav-link active" href="Antenna_pattern.html">Antenna gain pattern</a></nav><nav class="nav-group" aria-label="SIGNAL OUTPUT"><span class="nav-label">SIGNAL OUTPUT</span><a class="nav-link" href="Scenario.html">Scenario output</a><a class="nav-link" href="DIF.html">Digitized IF records</a><a class="nav-link" href="DIF_receiver_formats.html">Receiver-compatible DIF formats</a><a class="nav-link" href="SDR_RF_Output.html">Real-time SDR RF output</a><a class="nav-link" href="Trajectory_format.html">ECEF trajectory interface</a></nav><nav class="nav-group" aria-label="RECEIVER TESTING"><span class="nav-label">RECEIVER TESTING</span><a class="nav-link" href="Tests.html">Standard receiver tests</a><a class="nav-link" href="Tests_SBAS.html">SBAS tests</a><a class="nav-link" href="Test_Procedure.html">Detailed test procedure</a><a class="nav-link" href="Test_signals.html">Signal-specific test settings</a></nav><nav class="nav-group" aria-label="REFERENCE &amp; SUPPORT"><span class="nav-label">REFERENCE &amp; SUPPORT</span><a class="nav-link" href="Technical_support.html">Technical support</a><a class="nav-link" href="References.html">References</a><a class="nav-link" href="Proprietary_Notice.html">Proprietary notice</a></nav></div><div class="sidebar-bottom"><strong>ReGen Control Center</strong><br>Offline technical reference<br>IP-Solutions Satellite Applications Inc.</div></aside>
+<div class="manual-stage">
+<div class="topbar"><div class="breadcrumb"><a href="index.html">Manual</a><span class="sep">/</span>
+Regen Control Center<span class="sep">/</span><strong>Antenna gain pattern</strong>
+</div><div class="topbar-right"><span class="status-dot"></span>OFFLINE REFERENCE</div></div>
+<main id="main-content" class="page-body">
+<div class="chapter-heading"><div class="eyebrow">REGEN CONTROL CENTER</div><h1>Antenna gain pattern</h1></div>
+<article class="article-content">
+
+<p>The gain patterns are read from two text files located in the <code>C:\IRX</code> workspace.</p>
+<ul>
+<li><code>rgn_antenna_rx.txt</code> — receiver antenna (zenith reference)</li>
+<li><code>rgn_antenna_tx.txt</code> — satellite antenna (nadir reference)</li>
+</ul>
+<h2>Receiver pattern (<code>rgn_antenna_rx.txt</code>)</h2>
+<table>
+<thead>
+<tr><th>Zenith angle [°]</th><th>Gain [dB]</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>0</td></tr>
+<tr><td>10</td><td>-1</td></tr>
+<tr><td>20</td><td>-2</td></tr>
+<tr><td>30</td><td>-3</td></tr>
+<tr><td>40</td><td>-5</td></tr>
+<tr><td>50</td><td>-7</td></tr>
+<tr><td>60</td><td>-9</td></tr>
+<tr><td>70</td><td>-12</td></tr>
+<tr><td>80</td><td>-18</td></tr>
+<tr><td>90</td><td>-21</td></tr>
+<tr><td>100</td><td>-30</td></tr>
+<tr><td>110</td><td>-30</td></tr>
+<tr><td>120</td><td>-30</td></tr>
+<tr><td>130</td><td>-30</td></tr>
+<tr><td>140</td><td>-30</td></tr>
+<tr><td>150</td><td>-30</td></tr>
+<tr><td>160</td><td>-30</td></tr>
+<tr><td>170</td><td>-30</td></tr>
+<tr><td>180</td><td>-30</td></tr>
+</tbody>
+</table>
+<h2>Satellite pattern (<code>rgn_antenna_tx.txt</code>)</h2>
+<table>
+<thead>
+<tr><th>Nadir angle [°]</th><th>Gain [dB]</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>0</td></tr>
+<tr><td>10</td><td>-2</td></tr>
+<tr><td>20</td><td>-15</td></tr>
+<tr><td>30</td><td>-15</td></tr>
+<tr><td>40</td><td>-25</td></tr>
+<tr><td>50</td><td>-22</td></tr>
+<tr><td>60</td><td>-25</td></tr>
+<tr><td>70</td><td>-30</td></tr>
+<tr><td>80</td><td>-30</td></tr>
+<tr><td>90</td><td>-30</td></tr>
+<tr><td>100</td><td>-30</td></tr>
+<tr><td>110</td><td>-30</td></tr>
+<tr><td>120</td><td>-30</td></tr>
+<tr><td>130</td><td>-30</td></tr>
+<tr><td>140</td><td>-20</td></tr>
+<tr><td>150</td><td>-17</td></tr>
+<tr><td>160</td><td>-15</td></tr>
+<tr><td>170</td><td>-11</td></tr>
+<tr><td>180</td><td>-11</td></tr>
+</tbody>
+</table>
+<p>
+<b>MainLobe:</b> 30 ° (nadir reference)<br/>
+<b>BackLobe:</b> 70 ° / 55 ° (zenith reference)
+    </p>
+<p><i>Editing these files is discouraged. Values outside validated limits can cause unpredictable RF levels.</i></p>
+
+</article>
+<nav class="chapter-pager" aria-label="Chapter navigation">
+<a class="pager-link" href="Dynamic.html"><span class="pager-label">← Previous chapter</span><span class="pager-title">Dynamic simulation</span></a>
+<a class="pager-link next" href="Scenario.html"><span class="pager-label">Next chapter →</span><span class="pager-title">Scenario output</span></a>
+</nav>
+</main>
+<footer class="doc-footer">© 2007–2026 IP-Solutions Satellite Applications Inc. &nbsp;·&nbsp; <a href="https://ip-solutions.co.jp/">ip-solutions.co.jp</a> &nbsp;·&nbsp; <a href="mailto:support@ip-solutions.jp">Technical support</a><br>This manual is intended for offline use. Product features depend on the installed system and software version.</footer>
+</div></div>
+</body></html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Dynamic simulation | ReGen User Manual</title>
+<link rel="stylesheet" href="style.css">
+<script src="manual.js" defer></script>
+</head>
+<body class="manual-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="manual-shell">
+<aside class="manual-sidebar" aria-label="Manual navigation"><a class="sidebar-brand" href="index.html" aria-label="ReGen manual home"><span class="brand-symbol">IP</span><span><span class="brand-title">IP-Solutions</span><span class="brand-sub">Engineering manuals</span></span></a><div class="nav-wrap"><a class="nav-home" href="index.html">↗ &nbsp; Manual overview</a><nav class="nav-group" aria-label="GETTING STARTED"><span class="nav-label">GETTING STARTED</span><a class="nav-link" href="BeforeStart.html">Pre-simulation checklist</a><a class="nav-link" href="Software_Installation.html">Software installation</a><a class="nav-link" href="Hardware_Installation.html">Hardware installation</a><a class="nav-link" href="Connectivity.html">Lab connectivity</a><a class="nav-link" href="Default_Simulation.html">Quick-start simulation</a></nav><nav class="nav-group" aria-label="REGEN CONTROL CENTER"><span class="nav-label">REGEN CONTROL CENTER</span><a class="nav-link" href="Time_Position.html">Time, position &amp; duration</a><a class="nav-link" href="Configuration_file.html">ReGen configuration</a><a class="nav-link" href="Signal_file.html">Signal configuration</a><a class="nav-link" href="Signal_power.html">Signal power control</a><a class="nav-link" href="Multi_antenna.html">Multi-antenna / multi-vehicle</a><a class="nav-link active" href="Dynamic.html">Dynamic simulation</a><a class="nav-link" href="TG_INS.html">TG and INS</a><a class="nav-link" href="Antenna_pattern.html">Antenna gain pattern</a></nav><nav class="nav-group" aria-label="SIGNAL OUTPUT"><span class="nav-label">SIGNAL OUTPUT</span><a class="nav-link" href="Scenario.html">Scenario output</a><a class="nav-link" href="DIF.html">Digitized IF records</a><a class="nav-link" href="DIF_receiver_formats.html">Receiver-compatible DIF formats</a><a class="nav-link" href="SDR_RF_Output.html">Real-time SDR RF output</a><a class="nav-link" href="Trajectory_format.html">ECEF trajectory interface</a></nav><nav class="nav-group" aria-label="RECEIVER TESTING"><span class="nav-label">RECEIVER TESTING</span><a class="nav-link" href="Tests.html">Standard receiver tests</a><a class="nav-link" href="Tests_SBAS.html">SBAS tests</a><a class="nav-link" href="Test_Procedure.html">Detailed test procedure</a><a class="nav-link" href="Test_signals.html">Signal-specific test settings</a></nav><nav class="nav-group" aria-label="REFERENCE &amp; SUPPORT"><span class="nav-label">REFERENCE &amp; SUPPORT</span><a class="nav-link" href="Technical_support.html">Technical support</a><a class="nav-link" href="References.html">References</a><a class="nav-link" href="Proprietary_Notice.html">Proprietary notice</a></nav></div><div class="sidebar-bottom"><strong>ReGen Control Center</strong><br>Offline technical reference<br>IP-Solutions Satellite Applications Inc.</div></aside>
+<div class="manual-stage">
+<div class="topbar"><div class="breadcrumb"><a href="index.html">Manual</a><span class="sep">/</span>
+Regen Control Center<span class="sep">/</span><strong>Dynamic simulation</strong>
+</div><div class="topbar-right"><span class="status-dot"></span>OFFLINE REFERENCE</div></div>
+<main id="main-content" class="page-body">
+<div class="chapter-heading"><div class="eyebrow">REGEN CONTROL CENTER</div><h1>Dynamic simulation</h1></div>
+<article class="article-content">
+
+<p>For one COM trajectory driving three antenna signals, use <a href="Multi_antenna.html#com-array">A3 COM-array mode</a>. For generating/importing a trajectory and running the existing INS solution model, see <a href="TG_INS.html">TG and INS</a>.</p><h2>Car and Aircraft Simulation</h2>
+<p>Select a native TG <code>.tgb</code> file or a CUP text trajectory through the GUI. Replace any old <code>car.kdy</code>/<code>car2.kdy</code> defaults with a supported input. See <a href="Trajectory_format.html">ECEF trajectory format and operating instructions</a>.</p>
+<figure>
+<img alt="ReGen car example" loading="lazy" src="figures/7_0.jpg"/>
+<figcaption>Example of receiver operating on a simulated car at 240 km/h.</figcaption>
+</figure>
+<p>Both supported inputs produce the same internal ECEF position, velocity, and attitude state (see below). A trajectory can be generated using the included trajectory generator.</p>
+<figure>
+<img alt="ReGen car generation" loading="lazy" src="figures/7_3.jpg"/>
+<figcaption>Receiver working on a simulated aircraft with trajectory from JAXA onboard INS flight log.</figcaption>
+</figure>
+<p>Templates for the trajectory generator are included in the <code>\IRX</code> folder with the extension <code>.tbl</code>. Vehicle dynamics are selected separately from <code>.vdy</code> files. The current presets are Passenger car, Cessna 172S Skyhawk, Airbus A320neo, DJI Matrice 350 RTK, and Extra 330LX. See <a href="TG_INS.html">TG and INS</a> for the complete parameter tables and units.</p>
+<h3>Vehicle dynamics and turn behavior</h3>
+<p>For aircraft and UAV presets, TG uses a coordinated-turn model. The maximum roll angle is the independent limit, and the radius is recalculated from the current horizontal speed:</p>
+<pre>R = V² / (g · tan(|roll|max))</pre>
+<p>The nominal <code>Turn_radii</code> value in the vehicle table is only a reference at the preset reference speed. If the trajectory accelerates before a turn, TG automatically increases or decreases the actual turn radius according to the new speed. The road-car preset uses its specified turn radius directly and is not treated as a banked aircraft.</p>
+<p>The Parameter window uses degrees for pitch and roll and degrees/s for their rates. Do not enter radians. The Turn segment field <b>Final heading</b> is absolute: it specifies the heading to finish on, not the angle to add. TG chooses the shortest turn across 0/360°.</p>
+<p>Typical examples: 0°→90° gives +90°; 180°→90° gives −90°; 350°→10° gives +20°; 10°→350° gives −20°.</p>
+<figure>
+<img alt="ReGen airplane example" loading="lazy" src="figures/7_1.jpg"/>
+<figcaption>Receiver working on a simulated aircraft with trajectory from JAXA onboard INS flight log.</figcaption>
+</figure>
+<p>When a trajectory file ends, a popup message will indicate the end of the file.</p>
+<h3>Reading the flight instruments</h3>
+<p>The attitude indicator keeps the aircraft symbol fixed. In a left bank the horizon rises on the left. The turn coordinator indicates turn rate; the “2 MIN” marks correspond to 3°/s. With no slip input the ball is centred under the coordinated-flight assumption. Airspeed is the magnitude of the simulated three-dimensional velocity converted to knots, including climb rate. It represents true airspeed for zero wind. At 249.4 s in the A320 example, 75.00 m/s reads 145.79 kt.</p>
+<h3>Trajectory file formats</h3>
+<p><b>Native TG binary (<code>.tgb</code>):</b> ECEF position and velocity, body-to-ECEF attitude, integer source epochs, and optional INS solution records. ReGen uses the truth records even when INS data is present in the same file.</p>
+<p><b>CUP text:</b> exactly 16 whitespace-separated fields: GPS seconds, latitude, longitude, height, north/east/down velocity, body X/Y/Z acceleration, roll/pitch/yaw, and the three named attitude-rate fields. Angles are in degrees and rates in degrees/s. CUP attitude is used independently of velocity.</p>
+<p>The scenario grid remains 10 ms in the current RF/DIF path, but input epochs are retained. Position/velocity are evaluated together by cubic Hermite interpolation and attitude by quaternion interpolation. Nonuniform CUP sampling and heading wrap are handled. The configured GNSS start date remains separate from the retained source time origin. End of input stops the source rather than repeating its final state.</p>
+<p>Old comma-separated trajectory layouts are not accepted by this new input stage. <a href="Trajectory_format.html">Complete format, conversion, MATLAB example, timing, and build instructions</a>.</p>
+<h2>Satellite Simulation</h2>
+<p>Space vehicle trajectories can be specified either by trajectory file (same format as above) or by a parameter file.</p>
+<h3>LEO satellite parameter file</h3>
+<p>Example: <code>default_LEO_1.alm</code>, <code>default_LEO_2.alm</code>. These define a typical Sun-synchronous orbit.</p>
+<pre>
+432000       // Ephemeris epoch (sec of week)
+0            // Mean anomaly (rad)
+0.0012       // Eccentricity
+2732.674     // SQRT of semi-major axis (m^0.5)
+1.0          // RAAN (rad)
+1.3 1.706     // Inclination (rad)
+0            // Argument of perigee (rad)
+-0.000324    // RAAN rate (rad/s)
+</pre>
+<h3>GEO satellite parameter file</h3>
+<p>Example: <code>default_GEO_1.alm</code>, <code>default_GEO_2.alm</code>. Only longitude in degrees is required.</p>
+<h3>SSTO satellite parameter file</h3>
+<p>Example: <code>default_SSTO_1.alm</code>, <code>default_SSTO_2.alm</code>. Indian SSTO launch profile:</p>
+<pre>
+432000      // Ephemeris epoch (sec of week)
+0           // Mean anomaly (rad)
+0.835       // Eccentricity
+6338.16     // SQRT of semi-major axis (m^0.5)
+1.0         // RAAN (rad)
+0.331       // Inclination (rad)
+5.235       // Argument of perigee (rad)
+0.0         // RAAN rate (rad/s)
+</pre>
+<figure>
+<img alt="Sensitivity test" loading="lazy" src="figures/6_1.jpg"/>
+<figcaption> For GEO and SSTO, the skychart uses different colors depending on whether the receiver is using the main (black color) or back lobe (red color). The satellites wich do not provide acquirable signal due two low gain satellite antenna pattern are not shown.
+       <b>The blue line represents Earth.</b>
+</figcaption>
+</figure>
+<h3>Alternate method: orbit as trajectory file</h3>
+<p>Alternatively, you can use trajectory files for:</p>
+<ul>
+<li>LEO satellite</li>
+<li>SSTO/launch vehicle</li>
+<li>Parking orbit</li>
+</ul>
+<p>In this case, the trajectory file format must match the selected vehicle. For example, do not assign a GEO trajectory file to an aircraft user in <code>.cfg</code>. This results in incorrect and unpredictable behavior.</p>
+
+</article>
+<nav class="chapter-pager" aria-label="Chapter navigation">
+<a class="pager-link" href="Multi_antenna.html"><span class="pager-label">← Previous chapter</span><span class="pager-title">Multi-antenna / multi-vehicle</span></a>
+<a class="pager-link next" href="Antenna_pattern.html"><span class="pager-label">Next chapter →</span><span class="pager-title">Antenna gain pattern</span></a>
+</nav>
+</main>
+<footer class="doc-footer">© 2007–2026 IP-Solutions Satellite Applications Inc. &nbsp;·&nbsp; <a href="https://ip-solutions.co.jp/">ip-solutions.co.jp</a> &nbsp;·&nbsp; <a href="mailto:support@ip-solutions.jp">Technical support</a><br>This manual is intended for offline use. Product features depend on the installed system and software version.</footer>
+</div></div>
+</body></html>

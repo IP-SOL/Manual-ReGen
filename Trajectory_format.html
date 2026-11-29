@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ECEF trajectory interface | ReGen User Manual</title>
+<link rel="stylesheet" href="style.css">
+<script src="manual.js" defer></script>
+</head>
+<body class="manual-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="manual-shell">
+<aside class="manual-sidebar" aria-label="Manual navigation"><a class="sidebar-brand" href="index.html" aria-label="ReGen manual home"><span class="brand-symbol">IP</span><span><span class="brand-title">IP-Solutions</span><span class="brand-sub">Engineering manuals</span></span></a><div class="nav-wrap"><a class="nav-home" href="index.html">↗ &nbsp; Manual overview</a><nav class="nav-group" aria-label="GETTING STARTED"><span class="nav-label">GETTING STARTED</span><a class="nav-link" href="BeforeStart.html">Pre-simulation checklist</a><a class="nav-link" href="Software_Installation.html">Software installation</a><a class="nav-link" href="Hardware_Installation.html">Hardware installation</a><a class="nav-link" href="Connectivity.html">Lab connectivity</a><a class="nav-link" href="Default_Simulation.html">Quick-start simulation</a></nav><nav class="nav-group" aria-label="REGEN CONTROL CENTER"><span class="nav-label">REGEN CONTROL CENTER</span><a class="nav-link" href="Time_Position.html">Time, position &amp; duration</a><a class="nav-link" href="Configuration_file.html">ReGen configuration</a><a class="nav-link" href="Signal_file.html">Signal configuration</a><a class="nav-link" href="Signal_power.html">Signal power control</a><a class="nav-link" href="Multi_antenna.html">Multi-antenna / multi-vehicle</a><a class="nav-link" href="Dynamic.html">Dynamic simulation</a><a class="nav-link" href="TG_INS.html">TG and INS</a><a class="nav-link" href="Antenna_pattern.html">Antenna gain pattern</a></nav><nav class="nav-group" aria-label="SIGNAL OUTPUT"><span class="nav-label">SIGNAL OUTPUT</span><a class="nav-link" href="Scenario.html">Scenario output</a><a class="nav-link" href="DIF.html">Digitized IF records</a><a class="nav-link" href="DIF_receiver_formats.html">Receiver-compatible DIF formats</a><a class="nav-link" href="SDR_RF_Output.html">Real-time SDR RF output</a><a class="nav-link active" href="Trajectory_format.html">ECEF trajectory interface</a></nav><nav class="nav-group" aria-label="RECEIVER TESTING"><span class="nav-label">RECEIVER TESTING</span><a class="nav-link" href="Tests.html">Standard receiver tests</a><a class="nav-link" href="Tests_SBAS.html">SBAS tests</a><a class="nav-link" href="Test_Procedure.html">Detailed test procedure</a><a class="nav-link" href="Test_signals.html">Signal-specific test settings</a></nav><nav class="nav-group" aria-label="REFERENCE &amp; SUPPORT"><span class="nav-label">REFERENCE &amp; SUPPORT</span><a class="nav-link" href="Technical_support.html">Technical support</a><a class="nav-link" href="References.html">References</a><a class="nav-link" href="Proprietary_Notice.html">Proprietary notice</a></nav></div><div class="sidebar-bottom"><strong>ReGen Control Center</strong><br>Offline technical reference<br>IP-Solutions Satellite Applications Inc.</div></aside>
+<div class="manual-stage">
+<div class="topbar"><div class="breadcrumb"><a href="index.html">Manual</a><span class="sep">/</span>
+Signal Output<span class="sep">/</span><strong>ECEF trajectory interface</strong>
+</div><div class="topbar-right"><span class="status-dot"></span>OFFLINE REFERENCE</div></div>
+<main id="main-content" class="page-body">
+<div class="chapter-heading"><div class="eyebrow">SIGNAL OUTPUT</div><h1>ECEF trajectory interface</h1></div>
+<article class="article-content">
+<p><b>File-based stage, version 1.0 — 18 October 2026.</b> TG means the trajectory generator with its INS software. This input interface is separate from generated DIF signal packing. No LAN implementation, HG1120 packet generation, or additional RF outputs are enabled by this stage.</p>
+<h2>Supported inputs and operating sequence</h2>
+<p><b>Native <code>.tgb</code></b> is TG's working output. <b>CUP text</b> is the optional 16-column input for published records or user-generated trajectories. ReGen recognizes the native identifying header; otherwise it validates CUP text. It does not guess old comma-separated <code>.kdy</code>/<code>.kdt</code> layouts.</p>
+<p>In TG, <b>New trajectory</b> prepares native output names and selects generation from the existing segment table. In the current build, <b>Generate</b> writes the truth <code>.tgb</code> file only; legacy auxiliary outputs and automatic <code>_ins.tgb</code> generation are disabled. <b>Import CUP/TG</b> converts an input to a separate native file without smoothing, retains its velocity and attitude, and changes the action button to <b>Run INS on input</b>. That button samples the imported trajectory rather than regenerating it. Press <b>New trajectory</b> to return to segment generation.</p>
+<p>In ReGen, select a trajectory-based vehicle mode and choose either the native file or the original CUP text in the trajectory file dialog. Legacy independent antenna readers select entity 0 from their chosen files. In A3 COM-array mode, a single reader selects entity 0 and all three antenna states are derived from it using the panel lever arms. Same-file multi-body routing and additional physical RF outputs are not enabled by this mode.</p>
+<p>The existing <code>.tbl</code> files are TG segment templates, not an additional time-series input format. Vehicle <code>.vdy</code> files contain dynamics presets and likewise are not trajectory time-series files. Old GUI defaults such as <code>car.kdy</code> must be replaced by a newly generated <code>.tgb</code> or a CUP input selection. Existing orbital-parameter modes and receiver DIF playback formats are unchanged.</p>
+<h2>State and coordinate conventions</h2>
+<p>The mandatory state is ECEF position [m], ECEF velocity [m/s], and a body-to-ECEF unit quaternion. Velocity is the time derivative of position in the rotating ECEF coordinate system. The body axes are forward/right/down (FRD). Quaternion order is scalar first <code>(w,x,y,z)</code>, Hamilton convention, active rotation from body coordinates into ECEF. Local Euler attitude is roll, pitch, yaw in a NED frame, using <code>C_b^n = Rz(yaw) Ry(pitch) Rx(roll)</code>.</p>
+<p>Attitude is supplied by the input. It is <b>not</b> calculated from the velocity direction. A stationary platform may rotate; a vehicle may have sideslip. CUP attitude is converted to a body-to-ECEF quaternion on import, and the native source uses the same representation thereafter. ReGen derives local Euler angles only at its existing antenna/scenario interface.</p>
+<p>Optional ECEF acceleration is <code>d(v_ECEF)/dt</code>, not accelerometer specific force. CUP body-acceleration and named roll/pitch/yaw-rate fields are retained separately. This stage does not remove gravity from those columns or reinterpret their rate fields as sensor-axis gyro data.</p>
+<p>TG's existing segment coordinates have <code>x=North</code>, <code>z=East</code>, <code>y=height</code>, with positive internal heading toward west. At its native output boundary the mapping is <code>RPY_NED = (-roll_TG, +pitch_TG, -heading_TG)</code>. CUP already uses the declared input roll/pitch/yaw fields; the TG-internal sign mapping is not applied to CUP.</p>
+<h2>Timing and interpolation</h2>
+<p>Every native record has an integer tick count relative to the header origin. The default timebase is 900,000,000 ticks/s: 10 ms, 20 ms, and 1800/600/300/100 Hz periods are represented exactly. Readers use the declared timebase rather than hard-coding it. The header records the source GPS week when available and seconds of week at the origin. CUP supplies no week; its import sets week to -1 and preserves the first record's time of week.</p>
+<p>ReGen currently rebases the first selected source state onto its established first scenario state and queries later motion by elapsed time. The configured GNSS date/time remains authoritative for the simulated constellation. The existing 70 ms setup offset, subsequent scenario-epoch increment, and clock correction are left unchanged by this patch. The source time of week is retained as metadata; it is not silently substituted for the configured GNSS date. Absolute alignment with recorded Eagle DIF files is a separate validation step.</p>
+<p>Position uses cubic Hermite interpolation with both endpoint positions and velocities. Interpolated velocity and acceleration are derivatives of that same curve. Exact source epochs retain the supplied position and velocity. Attitude uses shortest-path normalized quaternion interpolation (SLERP), including heading wrap through ±180°. The interpolation uses source timestamps, including nonuniform CUP intervals, instead of assuming one input row per 10 ms.</p>
+<p>The sequential sampler rejects backward requests, nonincreasing truth epochs, invalid states, corrupted binary records, and interpolation gaps above the configured limit (1 second by default). It returns end-of-file outside the final state; it does not extrapolate indefinitely or repeat the last sample. Reopen the reader to restart. Prediction and late-packet policies for HIL/LAN remain for the later RT stage.</p>
+<p>Measured position and velocity need not be mutually exact. Hermite interpolation preserves both at the input epochs; it does not smooth measurement corrections or claim that a recorded flight path is error-free truth.</p>
+<h2>CUP text layout</h2>
+<p>One record per line, exactly 16 finite whitespace-separated numerical values. Blank lines and whole-line comments beginning with <code>#</code> or <code>%</code> are accepted. Decimal point is a dot. Comma-separated rows and extra columns are rejected. Field widths are not fixed; 17 significant digits are recommended for synthetic tests.</p>
+<table><thead><tr><th>Columns</th><th>Meaning</th><th>Units</th></tr></thead><tbody>
+<tr><td>1</td><td>GPS seconds of week</td><td>s</td></tr>
+<tr><td>2–4</td><td>Latitude, longitude, height</td><td>degrees, degrees, m</td></tr>
+<tr><td>5–7</td><td>Velocity north, east, down</td><td>m/s</td></tr>
+<tr><td>8–10</td><td>Body acceleration X, Y, Z</td><td>m/s²</td></tr>
+<tr><td>11–13</td><td>Roll, pitch, yaw</td><td>degrees</td></tr>
+<tr><td>14–16</td><td>Named roll, pitch, yaw rates</td><td>degrees/s</td></tr>
+</tbody></table>
+<p>These columns and units follow <code>CUP/Format_INS.doc</code>. The importer uses WGS-84 geodetic conversion and passes height through unchanged, without a geoid correction. The original document names the height field but does not establish its datum. Preserve the recorded dataset for later datum/timing checks rather than modifying it during import.</p>
+<p>The supplied flight file has 7,778 rows, spanning 155.496 s with 19–21 ms recorded intervals. Its roll/pitch/yaw are retained; it is not parsed using the former ReGen ordering that placed pitch/roll/yaw immediately after velocity. The Eagle OCXO/TCXO DIF recordings remain separate unchanged signal recordings for receiver playback.</p>
+<h2>Native binary layout</h2>
+<p>All integers and IEEE-754 binary64 values are little-endian. Serialize fields explicitly; do not write compiler-dependent structures. CRC uses reflected IEEE CRC-32 (polynomial <code>0xEDB88320</code>, initial/final XOR <code>0xFFFFFFFF</code>).</p>
+<table><thead><tr><th>Header byte offset</th><th>Size</th><th>Field</th></tr></thead><tbody>
+<tr><td>0</td><td>8</td><td>Magic bytes: <code>IPTRJ1\r\n</code></td></tr>
+<tr><td>8, 10</td><td>2 each</td><td>Major version 1; minor version 0</td></tr>
+<tr><td>12</td><td>4</td><td>Header size: 64 bytes</td></tr>
+<tr><td>16</td><td>8</td><td>Unsigned ticks per second</td></tr>
+<tr><td>24</td><td>4</td><td>Signed GPS week; -1 when not supplied</td></tr>
+<tr><td>28</td><td>4</td><td>Source: 0 unspecified, 1 TG, 2 CUP import</td></tr>
+<tr><td>32</td><td>8</td><td>Origin seconds of week, binary64</td></tr>
+<tr><td>40</td><td>20</td><td>Reserved, zero</td></tr>
+<tr><td>60</td><td>4</td><td>CRC of bytes 0–59</td></tr>
+</tbody></table>
+<table><thead><tr><th>Record byte offset</th><th>Size</th><th>Field</th></tr></thead><tbody>
+<tr><td>0</td><td>2</td><td>Type: 1 TRUTH; 2 INS_SOLUTION</td></tr>
+<tr><td>2</td><td>2</td><td>Record version: 1</td></tr>
+<tr><td>4</td><td>4</td><td>Total record length: 188 bytes for these state types</td></tr>
+<tr><td>8</td><td>4</td><td>Entity ID</td></tr>
+<tr><td>12</td><td>4</td><td>Validity/provenance flags</td></tr>
+<tr><td>16</td><td>8</td><td>Relative ticks</td></tr>
+<tr><td>24</td><td>8</td><td>Global record sequence, starting at 0</td></tr>
+<tr><td>32</td><td>152</td><td>19 binary64 values in the order listed below</td></tr>
+<tr><td>184</td><td>4</td><td>CRC of bytes 0–183</td></tr>
+</tbody></table>
+<pre>ECEF position:       X Y Z
+ECEF velocity:       VX VY VZ
+body-to-ECEF:        qw qx qy qz
+ECEF acceleration:   AX AY AZ
+CUP body fields:     ax_body ay_body az_body
+local named rates:   roll_rate pitch_rate yaw_rate   [rad/s]</pre>
+<p>Flags: 1 position, 2 velocity, 4 attitude (all mandatory); 8 ECEF acceleration; 16 CUP body-acceleration fields; 32 named local R/P/Y rates; 256 input/truth-attitude passthrough in an INS solution. Unused auxiliary fields are normally zero; their flags determine whether they may be used. State quaternions are validated and normalized for rotation/interpolation. Records are globally time ordered; different types may share an epoch. Truth epochs must be strictly increasing within an entity.</p>
+<p>The sampler can skip bounded, checksummed unknown record types. The present converters and INS combiner refuse unknown optional payloads instead of discarding them silently. Additional IMU types are to be defined when sensor generation is implemented.</p>
+<h2>Optional INS solution records</h2>
+<p>The native format defines INS_SOLUTION records so truth and an optional simulated solution can share one time-ordered stream. ReGen selects TRUTH records and ignores INS_SOLUTION records when they are present.</p>
+<p>The current TG <b>Generate</b> workflow deliberately produces only the truth <code>.tgb</code> file. Automatic combined INS-solution output is disabled for now. The format definition and reader support are retained for later INS work and compatibility; this does not create a second user-provided trajectory stream.</p>
+<h2>Relative antenna geometry</h2><p>The new A3 DIF mode uses a COM reference for every antenna, including A1. Its panel coordinates are nose/up/right and map to internal FRD as <code>(X,Z,-Y)</code>. See <a href="Multi_antenna.html#com-array">COM-array geometry and RX13 mapping</a>. The following paragraph describes the preserved legacy two-antenna case.</p>
+<p>For a trajectory-driven primary antenna, the secondary relative offset is a body-FRD lever arm. The primary input quaternion rotates it into ECEF; the corresponding velocity includes the rotational <code>omega × lever_arm</code> contribution from the attitude interpolant. Both antennas share the same body attitude in ECEF. Static/parameter-mode ECEF offsets retain their previous convention. Independent antenna files still use separate readers.</p>
+<p>The TG workflow and INS-solution limitations are described separately in <a href="TG_INS.html">Trajectory Generator and INS</a>.</p><h2>Text conversion and MATLAB</h2>
+<p><code>TgTrajectoryTool.cpp</code> is a separate console utility. It is not linked into TG or ReGen. Build from <code>Code_TG/tools</code>, with the new common header in its parent folder:</p>
+<pre>cl /EHsc /std:c++14 /I.. TgTrajectoryTool.cpp /Fe:TgTrajectoryTool.exe
+TgTrajectoryTool --check D_INS_mems.txt
+TgTrajectoryTool --to-binary D_INS_mems.txt flight.tgb
+TgTrajectoryTool --to-text flight.tgb flight_view.txt
+TgTrajectoryTool --to-binary flight_view.txt flight_roundtrip.tgb</pre>
+<p>The editable text view begins with <code>IPTRJ-TEXT 1</code>, preserves integer ticks and 17-digit state values, and has a named column header. Convert it to binary before loading it into TG/ReGen. It is an inspection/editing representation of the native format, not a third runtime trajectory format. Existing output files are not overwritten by the utility.</p>
+<p>The text header is <code>HEADER ticks_per_second gps_week source origin_tow_s</code>.
+Each state row begins <code>STATE type entity flags ticks</code>, followed by the 19 values in the binary-layout order above. Whole-line comments beginning with <code>#</code> or <code>%</code> are accepted after the identifying line. Keep ticks as unsigned integers. The converter checks field counts and ranges and removes an incomplete newly created output after a failed conversion.</p>
+<p><code>write_cup_trajectory.m</code> writes CUP columns directly from user arrays. <code>cup_yaw_example.m</code> demonstrates a stationary position with yaw changing through ±180°, so that attitude handling can be checked independently of velocity. The supplied <code>cup_yaw_test.txt</code> is an equivalent generated test fixture; MATLAB runtime execution is not part of the host test results.</p>
+<h2>Build and validation</h2>
+<p>Use the existing Windows/Intel/CVI projects with C++11 or later. Copy the identical <code>TgTrajectory.h</code> and <code>TgTrajectoryCvi.h</code> into both source folders; <code>TgNativeOutput.h</code> belongs in TG. Update TG <code>INS.cpp</code>, <code>simCover.h</code>, <code>simIns.cpp</code>, and <code>simIns.h</code> together; the last file has the updated private INS-adapter signature. Those files describe the original ECEF-file stage. For the 25 October COM-array extension, copy the complete changed ReGen source/header set listed in <code>REGEN_COM_ARRAY_STAGE1_20261025.md</code>, including <code>ReGenArrayGeometry.h</code>; replacing only <code>iPRs.cpp</code> and <code>userScenario.cpp</code> is insufficient. Keep the latest user-supplied UIR/header/callback table. No new compiled source module is required. The existing shared TG trajectory headers and TG application sources do not change in the COM-array extension.</p>
+<p>Portable geometry, interpolation, binary integrity, complete CUP import, editable-text roundtrip, and extracted production TG/INS adapter tests are supplied. These are not a full Windows/CVI application build or an RF hardware test. Build both native projects and validate a short trajectory/DIF run before using this stage as the next integration baseline.</p>
+</article>
+<nav class="chapter-pager" aria-label="Chapter navigation">
+<a class="pager-link" href="SDR_RF_Output.html"><span class="pager-label">← Previous chapter</span><span class="pager-title">Real-time SDR RF output</span></a>
+<a class="pager-link next" href="Tests.html"><span class="pager-label">Next chapter →</span><span class="pager-title">Standard receiver tests</span></a>
+</nav>
+</main>
+<footer class="doc-footer">© 2007–2026 IP-Solutions Satellite Applications Inc. &nbsp;·&nbsp; <a href="https://ip-solutions.co.jp/">ip-solutions.co.jp</a> &nbsp;·&nbsp; <a href="mailto:support@ip-solutions.jp">Technical support</a><br>This manual is intended for offline use. Product features depend on the installed system and software version.</footer>
+</div></div>
+</body></html>
